@@ -1,0 +1,118 @@
+/* CMA Data Builder: the few components the shared kit does not carry. Built
+   from the kit's tokens so light and dark both work. No inline styles: the
+   page's policy forbids them. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.btnfield { display: flex; align-items: flex-end; }
+input[type=date] { width: 100%; font: inherit; font-size: .95rem; padding: 10px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+
+.status-line { font-size: .88rem; margin: 18px 0 0; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+.status-line.bad { border-left: 3px solid var(--bad); }
+.status-line.ok { border-left: 3px solid var(--ok); }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+/* year list */
+.years { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.yearcard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 12px 14px; }
+.yearcard.editing { border-color: var(--tool); }
+.yearcard h4 { margin: 0 0 2px; font-size: .95rem; }
+.yearcard p { margin: 0 0 8px; font-size: .8rem; color: var(--ink-3); }
+.yearcard .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.yearcard button, .smallbtn { font: inherit; font-size: .78rem; cursor: pointer; padding: 5px 11px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.yearcard button:hover { color: var(--ink); border-color: var(--ink-3); }
+.yearcard button.danger:hover { color: var(--bad); border-color: var(--bad); }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+/* entry fields */
+fieldset.group { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px 4px; margin: 0 0 14px; min-width: 0; }
+fieldset.group legend { font-weight: 700; font-size: .9rem; padding: 0 6px; color: var(--ink); }
+.section-title { margin: 22px 0 10px; font-size: 1rem; }
+.fieldgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.fieldgrid .field { min-width: 0; }
+.field .err { display: block; font-size: .8rem; color: var(--bad); margin-top: 4px; }
+.field.bad input { border-color: var(--bad); }
+
+/* forms (output tables) */
+.formtable h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.formtable + .formtable { margin-top: 30px; }
+.formtable .units { font-size: .8rem; color: var(--ink-3); margin: 0 0 10px; }
+.tablewrap { overflow-x: auto; }
+table.cma { width: 100%; border-collapse: collapse; font-size: .86rem; }
+table.cma th, table.cma td { padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.cma thead th { text-align: right; font-size: .8rem; }
+table.cma thead th:first-child { text-align: left; }
+table.cma thead th .colsub { display: block; font-weight: 400; color: var(--ink-3); font-size: .72rem; }
+table.cma tbody th { text-align: left; font-weight: 400; white-space: pre-wrap; color: var(--ink-2); }
+table.cma td { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.cma tr.total th, table.cma tr.total td { font-weight: 700; color: var(--ink); border-top: 1px solid var(--line-2); }
+table.cma tr.head th { font-weight: 700; color: var(--ink); padding-top: 14px; }
+table.cma td.na { font-family: var(--sans); white-space: normal; font-size: .76rem; color: var(--ink-3); max-width: 18ch; }
+table.cma td.bad { color: var(--bad); }
+table.cma td.warn { color: var(--warn); }
+table.cma td.ok { color: var(--ok); }
+table.cma td .cellnote { display: block; font-family: var(--sans); font-size: .7rem; white-space: normal; max-width: 22ch; margin-left: auto; }
+table.cma td.blank::after { content: ""; }
+
+/* verdict and checks */
+.verdict { border-radius: var(--radius); border: 1px solid var(--line); padding: 16px 18px; margin: 4px 0 16px; }
+.verdict.draft { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 7%, var(--surface)); }
+.verdict.clear { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.verdict .v { font-size: 1.25rem; font-weight: 800; margin: 0 0 6px; }
+.verdict.draft .v { color: var(--bad); }
+.verdict.clear .v { color: var(--ok); }
+.verdict p, .verdict li { font-size: .88rem; color: var(--ink-2); }
+.verdict ul { margin: 6px 0 0; padding-left: 20px; }
+ul.checks { list-style: none; padding: 0; margin: 0; }
+ul.checks li { font-size: .87rem; color: var(--ink-2); padding: 8px 0 8px 12px; border-top: 1px solid var(--line); border-left: 3px solid var(--line-2); margin: 0 0 2px; }
+ul.checks li.bad { border-left-color: var(--bad); }
+ul.checks li.warn { border-left-color: var(--warn); }
+ul.checks li .lvl { font-family: var(--mono); font-size: .72rem; font-weight: 700; margin-right: 6px; }
+ul.checks li.bad .lvl { color: var(--bad); }
+ul.checks li.warn .lvl { color: var(--warn); }
+
+.toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.toggles label { display: flex; gap: 9px; align-items: baseline; font-size: .87rem; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--surface-2); cursor: pointer; }
+table.sources { margin-top: 14px; font-size: .82rem; }
+table.sources td { color: var(--ink-2); vertical-align: top; }
+.confirm { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.confirm p { margin: 0 0 10px; font-size: .88rem; color: var(--ink-2); }
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28ch; }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 620px) {
+  .row2, .row3, .fieldgrid { grid-template-columns: 1fr; }
+  #data-file { display: none; }
+  /* A form table on a phone: each row becomes a block, each figure carries its year. */
+  table.cma thead { display: none; }
+  table.cma, table.cma tbody, table.cma tr, table.cma th, table.cma td { display: block; width: 100%; }
+  table.cma tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  table.cma tbody th, table.cma td { border: none; padding: 2px 0; }
+  table.cma tbody th { white-space: normal; }
+  table.cma td { display: flex; justify-content: space-between; gap: 12px; white-space: normal; text-align: right; }
+  table.cma td::before { content: attr(data-label); font-family: var(--sans); color: var(--ink-3); font-size: .76rem; text-align: left; }
+  table.cma td.blank { display: none; }
+  table.cma td.na { max-width: none; }
+  table.cma td .cellnote { max-width: none; }
+  table.cma tr.total th, table.cma tr.total td { border-top: none; }
+  table.sources thead { display: none; }
+  table.sources, table.sources tbody, table.sources tr, table.sources td { display: block; width: 100%; }
+  table.sources tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  table.sources td { border: none; padding: 2px 0; }
+}
+
+@media print {
+  .tabs, .flash, .btnrow, .status-line, .hero { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+}

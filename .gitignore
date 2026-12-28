@@ -1,0 +1,6 @@
+/cma-data-builder-bank-working-capital
+*-data.json
+*-data.json.tmp-*
+.tmp/
+.DS_Store
+*.swp

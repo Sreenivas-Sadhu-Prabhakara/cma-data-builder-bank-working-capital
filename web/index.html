@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>CMA Data Builder · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> CMA Data Builder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your figures are stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance · India · bank working-capital and term loans</p>
+    <h1>CMA data for a bank loan, worked out from your own figures</h1>
+    <p class="lede">Type in two or three years of audited figures and your estimates and projections. The tool lays out the operating statement, balance-sheet analysis, current assets and liabilities, the second-method and turnover-method assessments, fund flow and ratios, checks that every balance sheet balances, and exports a workbook and a PDF.</p>
+    <div class="who">
+      <span class="pill">MSMEs applying for CC/OD or term loans, and the people who prepare their files</span>
+      <span class="pill reg">Tandon second method · RBI turnover method (Nayak)</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="status-line" id="status-line" role="status" aria-live="polite"></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="entry" aria-pressed="true">Years and figures</button>
+    <button type="button" data-tab="operating" aria-pressed="false">Operating statement</button>
+    <button type="button" data-tab="balance" aria-pressed="false">Balance sheet</button>
+    <button type="button" data-tab="current" aria-pressed="false">Current assets</button>
+    <button type="button" data-tab="assess" aria-pressed="false">Working-capital assessment</button>
+    <button type="button" data-tab="flow" aria-pressed="false">Fund flow</button>
+    <button type="button" data-tab="ratios" aria-pressed="false">Ratios</button>
+    <button type="button" data-tab="export" aria-pressed="false">Checks and export</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- entry -->
+  <section class="card panel" id="panel-entry">
+    <h2>Years and figures</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="business">Business name <span class="hint">printed on the exports, never in a file name</span></label>
+        <div class="inp"><input type="text" id="business" maxlength="120" placeholder="Name as on the loan application"></div>
+      </div>
+      <div class="field btnfield">
+        <button class="btn ghost" type="button" id="business-save">Save the name</button>
+      </div>
+    </div>
+
+    <h3 class="sub">Years in this file</h3>
+    <p class="hint">Columns are always shown in date order, whatever order you add them in. Up to <span id="max-years"></span> years: usually two or three audited, the current year's estimate, and one or more projected years.</p>
+    <div id="year-list"></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="year-new">Start a new year</button>
+    </div>
+
+    <form id="year-form" autocomplete="off" novalidate>
+      <h3 class="sub" id="year-form-title">New year</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="y-label">Label</label>
+          <div class="inp"><input type="text" id="y-label" maxlength="40" placeholder="FY 2026-27" required></div>
+        </div>
+        <div class="field">
+          <label for="y-end">Balance-sheet date</label>
+          <div class="inp"><input type="date" id="y-end" required></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="y-kind">Kind of figures</label>
+          <select id="y-kind"></select>
+        </div>
+        <div class="field">
+          <label for="y-months">Months in the period <span class="hint">12 unless it is a part year</span></label>
+          <div class="inp has-suf"><input type="number" id="y-months" min="1" max="18" step="1" value="12"><span class="suf">months</span></div>
+        </div>
+      </div>
+      <p class="note">Every amount is in <strong>rupees</strong>, not lakh: type 12,50,000 for twelve and a half lakh. A comma is read only as a thousands separator (1,00,000 or 100,000); write paise after a point. A blank line counts as nil.</p>
+      <div id="fields"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="year-save">Save this year</button>
+        <button class="btn ghost" type="button" id="year-cancel">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-operating" hidden><div data-table="operating"></div></section>
+  <section class="card panel" id="panel-balance" hidden><div data-table="balance"></div></section>
+  <section class="card panel" id="panel-current" hidden><div data-table="current"></div></section>
+  <section class="card panel" id="panel-assess" hidden>
+    <p class="note">The Reserve Bank withdrew the old MPBF prescription and leaves the method to each bank. The two assessments below are separate calculations by separate formulas. Your bank decides which one applies to your limit, and at what margins.</p>
+    <div data-table="tandon"></div>
+    <div data-table="turnover"></div>
+  </section>
+  <section class="card panel" id="panel-flow" hidden><div data-table="flow"></div></section>
+  <section class="card panel" id="panel-ratios" hidden><div data-table="ratios"></div></section>
+
+  <!-- checks and export -->
+  <section class="card panel" id="panel-export" hidden>
+    <h2>Checks and export</h2>
+    <div id="verdict"></div>
+    <h3 class="sub">Checks on the figures</h3>
+    <ul class="checks" id="checks"></ul>
+
+    <h3 class="sub">Export</h3>
+    <p class="hint">The workbook holds a notes sheet and one sheet per form, amounts as numbers. The PDF is A4 landscape. While anything above is marked as blocking, both are stamped DRAFT with the reasons. Neither one carries your business name in its file name.</p>
+    <div class="btnrow">
+      <a class="btn primary" id="get-xlsx" href="api/cma.xlsx" download>Download the workbook (.xlsx)</a>
+      <a class="btn ghost" id="get-pdf" href="api/cma.pdf" download>Download the PDF</a>
+    </div>
+
+    <h3 class="sub">Assessment parameters</h3>
+    <p class="hint">These are the bank's figures, not the law's. Each one shows where its default comes from. Change them to match your bank's sanction terms, save, then confirm. Any later change clears the confirmation.</p>
+    <form id="params-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="p-tandon">Second method: margin on current assets</label>
+          <div class="inp has-suf"><input type="text" inputmode="decimal" id="p-tandon"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="p-cap">Turnover method: limit it is written for</label>
+          <div class="inp has-pre"><span class="pre">₹</span><input type="text" inputmode="decimal" id="p-cap"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-treq">Turnover method: requirement</label>
+          <div class="inp has-suf"><input type="text" inputmode="decimal" id="p-treq"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="p-tmargin">Turnover method: borrower's margin</label>
+          <div class="inp has-suf"><input type="text" inputmode="decimal" id="p-tmargin"><span class="suf">%</span></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="p-export"><input type="checkbox" id="p-export"> Leave export receivables out of the second-method margin base</label>
+        <label for="p-quasi"><input type="checkbox" id="p-quasi"> Count promoters' unsecured loans as net worth in TOL/TNW</label>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="p-cr">Minimum current ratio <span class="hint">blank: no verdict</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-cr" placeholder="from your sanction terms"></div>
+        </div>
+        <div class="field">
+          <label for="p-dscr">Minimum DSCR <span class="hint">blank: no verdict</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-dscr" placeholder="from your sanction terms"></div>
+        </div>
+        <div class="field">
+          <label for="p-tol">Maximum TOL/TNW <span class="hint">blank: no verdict</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-tol" placeholder="from your sanction terms"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save the parameters</button>
+        <button class="btn ghost" type="button" id="params-defaults">Back to the defaults</button>
+      </div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown sources" id="param-sources">
+        <thead><tr><th scope="col">Parameter</th><th scope="col">In use</th><th scope="col">Where the default comes from</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="confirm" id="confirm-box">
+      <p id="confirm-state"></p>
+      <button class="btn primary" type="button" id="confirm">I have checked these parameters against my bank's current norms</button>
+    </div>
+
+    <h3 class="sub">Where your figures live</h3>
+    <p class="hint">Everything is in one JSON file on this machine, readable only by your own user account. Back it up by copying it. Nothing is sent anywhere.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Related Open MSME tools</h3>
+    <p class="hint">Plain addresses to copy into your browser; this tool makes no outbound request.</p>
+    <pre tabindex="0">13-week cash-flow forecaster    https://sreenivas-sadhu-prabhakara.github.io/13-week-cash-flow-forecaster/
+Udyam loan-scheme matcher        https://sreenivas-sadhu-prabhakara.github.io/udyam-loan-scheme-matcher/
+Flat vs reducing APR exposer     https://sreenivas-sadhu-prabhakara.github.io/flat-vs-reducing-apr-exposer/
+DSO and receivables ageing       https://sreenivas-sadhu-prabhakara.github.io/dso-receivables-aging-tracker/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your figures stay on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

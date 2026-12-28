@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>CMA Data Builder · Open MSME</title>
+<meta name="description" content="A free, offline tool that turns a small business's past and projected figures into CMA data for an Indian bank loan: operating statement, balance-sheet analysis, the second-method and turnover-method working-capital assessments, fund flow and ratios, with a workbook and PDF export.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> CMA Data Builder <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance · India · bank working-capital and term loans</p>
+    <h1>CMA data for a bank loan, worked out from your own figures</h1>
+    <p class="lede">Banks ask for CMA (Credit Monitoring Arrangement) data with a cash-credit, overdraft or term-loan application: past and projected financials, a working-capital assessment and ratios, in a fixed arrangement. Small businesses often pay someone to prepare it, or get the file sent back. This tool lays the data out from figures you type in, checks that it hangs together, and exports a workbook and a PDF.</p>
+    <div class="who">
+      <span class="pill">MSMEs applying for or renewing CC/OD or term loans, and the people who prepare their files</span>
+      <span class="pill reg">Tandon second method · RBI turnover method (Nayak)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You enter each year once, as two to three audited years, the current year's estimate and one or more projected years, up to eight columns in all. From those figures the tool produces:</p>
+    <ul>
+      <li><strong>Form II, operating statement:</strong> sales, cost of production, cost of sales, operating profit, interest, profit before and after tax, retained profit.</li>
+      <li><strong>Form III, analysis of balance sheet:</strong> current liabilities split into bank borrowings and the rest, term liabilities, net worth, current, fixed, non-current and intangible assets, tangible net worth and net working capital. It also gives <em>the difference between the two sides</em>, which must be nil.</li>
+      <li><strong>Form IV, comparative current assets and liabilities:</strong> each stock and debtor figure with the months it represents.</li>
+      <li><strong>Form V, working-capital assessment:</strong> two separate calculations, see below.</li>
+      <li><strong>Form VI, fund flow:</strong> long-term sources and uses, and the change in the working-capital gap and bank borrowings, for each year against the one before. It ends with a reconciliation line that is nil whenever both balance sheets balance.</li>
+      <li><strong>Ratios:</strong> current ratio, TOL/TNW, term liabilities/TNW, DSCR for each year and averaged over the estimated and projected years, and profit margins.</li>
+    </ul>
+    <p>The workbook (.xlsx) has a notes sheet and one sheet per form, with amounts as real numbers. The PDF is A4 landscape. Neither has your business name in its file name.</p>
+
+    <h2>Two assessments, kept apart</h2>
+    <p>The catalog entry for this tool said "Tandon/Nayak Method II". That phrase mixes two different formulas, so the tool shows them as two named calculations and leaves the choice to your bank:</p>
+    <ul>
+      <li><strong>Second method of lending (Tandon Working Group).</strong> Working capital gap = current assets less current liabilities other than bank borrowings. The borrower brings a margin of 25% of current assets (export receivables left out by default). MPBF is the lower of the gap less that margin and the gap less the actual net working capital. The Reserve Bank has <em>withdrawn</em> the MPBF prescription and lets each bank choose its method. We have not seen this formula in an RBI text we could open, so the margin is a parameter you check with your bank.</li>
+      <li><strong>Turnover method (Nayak Committee).</strong> For small units with limits up to Rs 5 crore, the RBI says working capital is computed on a minimum of 20% of estimated turnover. Its older master circular says the requirement is 25% of projected turnover, of which the borrower brings 5% and the bank finances at least 20%. Turnover is taken as gross sales as entered. Your bank may define it with or without GST.</li>
+    </ul>
+
+    <h2>Worked example (made up)</h2>
+    <p><strong>Every figure here is invented to show the arithmetic.</strong> It is not a benchmark and not a typical business. Copy the method, not the numbers. Amounts are in lakh of rupees; you type them in rupees.</p>
+    <pre tabindex="0"><code>A made-up manufacturer, projected year FY 2026-27
+
+Current assets       cash 4, short investments 2, domestic receivables 30,
+                     export receivables 4, stocks 15 + 6 + 12 + 1 = 34,
+                     advances 2, advance tax 1, other 3           = 80
+Current liabilities  bank borrowings 35; creditors 15, customer advances 2,
+                     tax 1, statutory 1, term-loan instalments 4, other 2
+                     other current liabilities                    = 25
+                     total current liabilities                    = 60
+
+Second method
+  working capital gap          80 - 25                 = 55
+  minimum margin               25% x (80 - 4 export)   = 19
+  actual net working capital   80 - 60                 = 20
+  item 6                       55 - 19                 = 36
+  item 7                       55 - 20                 = 35
+  MPBF                         lower of 36 and 35      = 35
+
+Turnover method, gross sales 200
+  requirement 25% = 50, borrower 5% = 10, bank finance = 40
+
+Ratios
+  current ratio   80 / 60                              = 1.33
+  TOL / TNW       81 / (45 net worth - 1 intangibles)  = 1.84
+  DSCR            (19.5 PAT + 4 dep + 3 TL interest)
+                  / (4 principal + 3 TL interest)      = 3.79</code></pre>
+    <p>These are the figures the tool shows for that year. The same example, run with the year before it, is a test in the source. In that test the fund flow comes out as a long-term surplus of 7, a rise of 10 in the working-capital gap, a deficit of 3 and a rise of 3 in bank borrowings, with nothing unreconciled.</p>
+
+    <h2>What it guards against</h2>
+    <ul>
+      <li><strong>A balance sheet that does not balance.</strong> The difference is shown for every year, and while any year is out, every export is stamped DRAFT with the amount.</li>
+      <li><strong>A method or margin presented as settled law.</strong> The margins, the turnover shares and any benchmark you set are parameters. Each shows its source. Exports stay DRAFT until you confirm the exact set in use, and any change clears that confirmation.</li>
+      <li><strong>One figure typed twice.</strong> Closing stocks are read from the balance sheet, and opening stocks from the year before. A typed opening stock that is not used is named. A term-loan repayment that differs from last year's "instalments due within one year" is named too.</li>
+      <li><strong>A ratio with no meaning.</strong> No debt service means no DSCR, and a negative net worth means no TOL/TNW. Each says why rather than showing a number.</li>
+      <li><strong>A mistyped number.</strong> A comma is read only as a thousands separator: <code>1,5</code> and <code>80,50</code> are refused, not read as 15 or 8,050. Amounts are whole paise, never binary floats.</li>
+      <li><strong>Years out of order.</strong> Columns are always sorted by balance-sheet date. A gap between years, or an audited year after a projection, is named.</li>
+    </ul>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or later.</li>
+      <li>Download the source and build: <code>go build</code></li>
+      <li>Run it: <code>./cma-data-builder-bank-working-capital</code> (it listens on 127.0.0.1:8080; change with <code>-addr</code>; the figures go in <code>-data ./cma-data-builder-bank-working-capital-data.json</code>).</li>
+      <li>Open the address it prints. Enter your earliest year first, then the rest. Check the Checks and export tab, confirm the parameters, and download.</li>
+    </ol>
+    <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/cma-data-builder-bank-working-capital
+cd cma-data-builder-bank-working-capital
+go build && ./cma-data-builder-bank-working-capital</code></pre>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not use any bank's prescribed form. The layout is this tool's own working layout in the usual six-form CMA arrangement. Check it against your bank's current template before you submit.</li>
+      <li>It does not project your figures for you, and it does not check them against your books, your audit report or your GST returns.</li>
+      <li>It does not decide which method your bank uses, what margin it asks for, or whether a limit will be sanctioned. A file with no blocking problem is only arithmetically consistent.</li>
+      <li>It does not cover Form I (particulars of existing and proposed limits), drawing power, non-fund-based limits or the cash-budget method.</li>
+      <li>It does not split raw materials or spares into imported and indigenous.</li>
+    </ul>
+    <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free tools for micro and small businesses in India and the Philippines. MIT licensed.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
