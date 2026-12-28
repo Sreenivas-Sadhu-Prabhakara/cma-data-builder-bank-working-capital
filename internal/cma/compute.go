@@ -363,6 +363,9 @@ func checks(f *File, a Analysis) []Check {
 		if y.v("acc_dep") > y.v("gross_block") {
 			out = append(out, Check{Level: "warn", Year: label, Text: "accumulated depreciation is larger than the gross block, so the net block is negative"})
 		}
+		if y.Year.Months != 12 {
+			out = append(out, Check{Level: "warn", Year: label, Text: fmt.Sprintf("a %d-month period: months held allow for it, but the turnover method and the ratios use the period's figures as they stand, not annualised", y.Year.Months)})
+		}
 		if y.COS < 0 {
 			out = append(out, Check{Level: "warn", Year: label, Text: "cost of sales works out negative; check the stock figures"})
 		}

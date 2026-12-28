@@ -279,6 +279,11 @@ func TestYearSequenceWarnings(t *testing.T) {
 	if !hasCheck(an, "warn", "comes after") {
 		t.Error("an audited year after a projection is not flagged")
 	}
+	part := example()
+	part.Months = 6
+	if !hasCheck(Analyse(fileWith(part)), "warn", "not annualised") {
+		t.Error("a part-year period is not flagged")
+	}
 	only := next(example(), "FY 2024-25", "2025-03-31", Audited)
 	if !hasCheck(Analyse(fileWith(only)), "warn", "no estimated or projected year") {
 		t.Error("a file with no projection is not flagged")
