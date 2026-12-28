@@ -143,7 +143,7 @@ var operatingRows = []row{
 	{"   Total gross sales", Total, money(func(y *Computed) Paise { return y.GrossSales })},
 	{"2. Less: duties and taxes", Line, in("duties")},
 	{"3. Net sales (1 - 2)", Total, money(func(y *Computed) Paise { return y.NetSales })},
-	{"4. Rise (+) or fall (-) in net sales over the previous year", Line, func(y *Computed) Cell { return y.SalesGrowth }},
+	{"4. Rise (+) or fall (-) in net sales over the previous year, %", Line, func(y *Computed) Cell { return y.SalesGrowth }},
 	{"5. Cost of sales", Head, nil},
 	{"   i. Raw materials consumed", Line, in("rm")},
 	{"   ii. Other spares consumed", Line, in("spares")},
@@ -171,7 +171,12 @@ var operatingRows = []row{
 	{"14. Net profit after tax (12 - 13)", Total, money(func(y *Computed) Paise { return y.PAT })},
 	{"15. Dividend paid", Line, in("div")},
 	{"16. Retained profit (14 - 15)", Total, money(func(y *Computed) Paise { return y.Retained })},
-	{"17. Retained profit as % of net profit", Line, func(y *Computed) Cell { return PctCell(NewRatio(y.Retained, y.PAT), "no net profit") }},
+	{"17. Retained profit as % of net profit", Line, func(y *Computed) Cell {
+		if y.PAT <= 0 {
+			return NA("no net profit")
+		}
+		return PctCell(NewRatio(y.Retained, y.PAT), "no net profit")
+	}},
 }
 
 // Form III
@@ -287,11 +292,12 @@ var tandonRows = []row{
 var turnoverRows = []row{
 	{"1. Turnover: gross sales of the year", Line, money(func(y *Computed) Paise { return y.GrossSales })},
 	{"2. Working-capital requirement (share of turnover)", Line, money(func(y *Computed) Paise { return y.TReq })},
-	{"3. Borrower's margin (share of turnover)", Line, money(func(y *Computed) Paise { return y.TMargin })},
-	{"4. Bank finance by the turnover method (2 - 3)", Total, func(y *Computed) Cell { return y.TBankCell }},
+	{"3. Borrower's minimum margin (share of turnover)", Line, money(func(y *Computed) Paise { return y.TMargin })},
+	{"4. Item 2 minus item 3", Line, money(func(y *Computed) Paise { return y.TMinShare })},
 	{"5. Actual or projected net working capital", Line, money(func(y *Computed) Paise { return y.NWC })},
 	{"6. Shortfall in the borrower's margin (3 - 5, if positive)", Line, func(y *Computed) Cell { return FlagIfPositive(y.TShortfall) }},
-	{"7. For comparison: requirement less net working capital (2 - 5, not below nil)", Line, money(func(y *Computed) Paise { return y.TReqLessNWC })},
+	{"7. Item 2 minus item 5 (not below nil)", Line, money(func(y *Computed) Paise { return y.TReqLessNWC })},
+	{"8. Bank finance by the turnover method (lower of 4 and 7)", Total, func(y *Computed) Cell { return y.TBankCell }},
 }
 
 // Ratios
@@ -352,7 +358,7 @@ var formTitles = []struct{ ID, Title, Note string }{
 	{"balance", "Form III: Analysis of balance sheet", "Line 49 must be nil in every year. A year that does not balance makes every ratio and assessment below unreliable, and the exports are stamped DRAFT."},
 	{"current", "Form IV: Comparative statement of current assets and current liabilities", "Months held = amount x months in the period / the year's figure. A holding period with no base figure (no export sales, say) is shown as not defined, never as nought."},
 	{"tandon", "Form V (a): Assessment by the second method of lending (Tandon Working Group)", "The Reserve Bank withdrew the MPBF prescription and left the method to each bank. This is the second method as it is commonly described: the borrower funds a margin on current assets from long-term sources. Your bank decides whether it applies and at what margin."},
-	{"turnover", "Form V (b): Assessment by the turnover method (Nayak Committee)", "RBI: working capital for small units with limits up to Rs 5 crore computed on a minimum 20% of estimated turnover; requirement 25% of projected turnover, borrower's margin 5%. Turnover here is gross sales as entered; your bank may define it with or without GST."},
+	{"turnover", "Form V (b): Assessment by the turnover method (Nayak Committee)", "RBI: working capital for small units with limits up to Rs 5 crore computed on a minimum 20% of estimated turnover; requirement 25% of projected turnover, borrower's margin 5%. Where the borrower's net working capital is more than that margin, the larger figure is reckoned and the bank finances only the rest (RBI Master Circular, 11 Aug 2005, Annexure I (iv)), hence the lower of items 4 and 7. Turnover here is gross sales as entered; your bank may define it with or without GST."},
 	{"flow", "Form VI: Fund flow statement", "Each column is the change from the year before it. Line 9 is nil whenever both balance sheets balance; anything else is the imbalance carried through."},
 	{"ratios", "Key ratios", "Benchmarks are the ones you set from your bank's sanction terms. With none set, the tool shows the ratio and passes no verdict."},
 }

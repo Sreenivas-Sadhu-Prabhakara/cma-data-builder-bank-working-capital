@@ -15,7 +15,7 @@ const lakh = Paise(1_00_000 * 100)
 //
 //	TCA 80 L, OCL 25 L, TCL 60 L → WCG 55 L, NWC 20 L
 //	min NWC 25% × (80 − 4 export) = 19 L; item 6 = 36 L; item 7 = 35 L; MPBF 35 L
-//	turnover 200 L: requirement 50 L, margin 10 L, bank finance 40 L
+//	turnover 200 L: requirement 50 L, margin 10 L; 50 − NWC 20 = 30 L; bank finance lower of 40 and 30 = 30 L
 //	current ratio 80/60 = 1.33; TOL/TNW 81/44 = 1.84; DSCR 26.5/7 = 3.79
 func example() Year {
 	l := func(x float64) Paise { return Paise(x*100) * lakh / 100 }
@@ -51,7 +51,7 @@ func TestWorkedExampleMatchesHandCalculation(t *testing.T) {
 		"total assets": {y.TotalAssets, 126 * lakh}, "total liabilities": {y.TotalLiab, 126 * lakh}, "TNW": {y.TNW, 44 * lakh},
 		"WCG": {y.WCG, 55 * lakh}, "min NWC": {y.MinNWC, 19 * lakh}, "item 6": {y.Item6, 36 * lakh}, "item 7": {y.Item7, 35 * lakh},
 		"MPBF": {y.MPBF, 35 * lakh}, "shortfall": {y.NWCShortfall, 0}, "turnover requirement": {y.TReq, 50 * lakh},
-		"turnover margin": {y.TMargin, 10 * lakh}, "turnover bank finance": {y.TBank, 40 * lakh}, "req less NWC": {y.TReqLessNWC, 30 * lakh},
+		"turnover margin": {y.TMargin, 10 * lakh}, "turnover item 4": {y.TMinShare, 40 * lakh}, "req less NWC": {y.TReqLessNWC, 30 * lakh}, "turnover bank finance": {y.TBank, 30 * lakh},
 	}
 	for name, pair := range want {
 		if pair[0] != pair[1] {
@@ -124,10 +124,10 @@ func TestMethodsAreSeparateAndFollowParameters(t *testing.T) {
 	if y.MinNWC != 20*lakh { // 25% of the whole 80 L
 		t.Errorf("min NWC with export receivables included = %s", y.MinNWC.Rupees())
 	}
-	if y.TBank != 40*lakh {
+	if y.TBank != 30*lakh {
 		t.Error("the turnover method must not move with the second-method margin")
 	}
-	f.Params.TurnoverCapPaise = 30 * lakh
+	f.Params.TurnoverCapPaise = 29 * lakh
 	y = Analyse(f).Years[0]
 	if y.TBankCell.Flag != "warn" || !strings.Contains(y.TBankCell.Note, "limit") {
 		t.Errorf("a result above the turnover-method ceiling is not flagged: %+v", y.TBankCell)
@@ -403,5 +403,65 @@ func TestWorkedExampleFundFlow(t *testing.T) {
 		if c.Level == "warn" {
 			t.Errorf("unexpected warning: %s", c.Text)
 		}
+	}
+}
+
+// Review: the turnover method's bank finance is the lower of (requirement −
+// margin) and (requirement − actual NWC). RBI/2005-06/112, Annexure I (iv):
+// NWC above the 5% margin "should be reckoned for assessing the extent of the
+// bank finance". Showing 20% regardless overstated the limit.
+func TestTurnoverMethodReckonsSurplusNetWorkingCapital(t *testing.T) {
+	for _, c := range []struct {
+		name      string
+		extraNWC  Paise // moved from bank borrowings into capital: NWC up, balance kept
+		wantBank  Paise
+		wantShort Paise
+	}{
+		{"NWC 20 L, above the 10 L margin: 50 − 20", 0, 30 * lakh, 0},
+		{"NWC 30 L: 50 − 30", 10 * lakh, 20 * lakh, 0},
+		{"NWC exactly 10 L, the margin: both give 40", -10 * lakh, 40 * lakh, 0},
+		{"NWC 6 L, short of the margin: 40, shortfall 4", -14 * lakh, 40 * lakh, 4 * lakh},
+	} {
+		y := example()
+		y.Values["capital"] += c.extraNWC
+		y.Values["bank_wc"] -= c.extraNWC
+		got := Analyse(fileWith(y)).Years[0]
+		if got.TBank != c.wantBank || got.TShortfall != c.wantShort {
+			t.Errorf("%s: bank finance %s, shortfall %s; want %s and %s", c.name, got.TBank.Rupees(), got.TShortfall.Rupees(), c.wantBank.Rupees(), c.wantShort.Rupees())
+		}
+		r := BuildReport(fileWith(y), time.Now())
+		if cell := findRow(t, r, "turnover", "8.").Cells[0]; cell.Text != c.wantBank.Rupees() {
+			t.Errorf("%s: the report's line 8 reads %s", c.name, cell.Text)
+		}
+	}
+}
+
+// Review: the workbook writes a percentage as a bare number, so the unit has
+// to be in the row label, or 11.11% of sales growth reads as Rs 11.11.
+func TestEveryPercentageRowSaysPercent(t *testing.T) {
+	prev, cur := example(), example()
+	prev.ID, prev.Label, prev.End, prev.Kind = "y0", "FY 2025-26", "2026-03-31", Estimated
+	prev.Values["sales_dom"] -= 20 * lakh
+	r := BuildReport(fileWith(prev, cur), time.Now())
+	for _, tb := range r.Tables {
+		for _, rw := range tb.Rows {
+			for _, c := range rw.Cells {
+				if c.Kind == "pct" && !strings.Contains(rw.Label, "%") {
+					t.Errorf("%s: %q holds a percentage but its label has no %%", tb.ID, rw.Label)
+				}
+			}
+		}
+	}
+}
+
+// Review: in a loss year "retained profit as % of net profit" read 100%.
+func TestRetainedShareIsNotDefinedInALossYear(t *testing.T) {
+	y := example()
+	y.Values["tax"] += 30 * lakh        // PBT 26 L, tax 36.5 L: a loss
+	y.Values["pl_surplus"] -= 30 * lakh // balance sheet still balances
+	y.Values["div"] = 1 * lakh
+	r := BuildReport(fileWith(y), time.Now())
+	if c := findRow(t, r, "operating", "17.").Cells[0]; c.Kind != "na" {
+		t.Errorf("a loss year shows a retained share: %+v", c)
 	}
 }

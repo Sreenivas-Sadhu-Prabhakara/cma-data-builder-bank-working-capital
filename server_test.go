@@ -165,3 +165,18 @@ func TestDamagedFilesAreRefused(t *testing.T) {
 		}
 	}
 }
+
+// Review: straight after a save the form stays on the saved year, so a user
+// typing the next year's label, date and figures replaced the earlier year
+// with only "saved" to show for it. The served page must ask first when an
+// edit changes a year's label or date. (Walked through in Chromium at 390px.)
+func TestFormAsksBeforeAnEditReplacesAYear(t *testing.T) {
+	s := newTestServer(t, filepath.Join(t.TempDir(), "d.json"))
+	rec, _ := call(t, s, "GET", "/assets/app.js", nil)
+	js := rec.Body.String()
+	for _, want := range []string{"was.label !== body.label.trim() || was.end !== body.end", "window.confirm(\"This form is editing ", "figures will be gone"} {
+		if !strings.Contains(js, want) {
+			t.Errorf("the served app.js has no guard against replacing a year: missing %q", want)
+		}
+	}
+}

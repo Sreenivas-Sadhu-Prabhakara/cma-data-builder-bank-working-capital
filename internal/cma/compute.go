@@ -85,7 +85,7 @@ type Computed struct {
 	Hold                                         map[string]Cell
 
 	WCG, MinNWC, Item6, Item7, MPBF, NWCShortfall, BankOverMPBF Paise
-	TReq, TMargin, TBank, TShortfall, TReqLessNWC               Paise
+	TReq, TMargin, TMinShare, TBank, TShortfall, TReqLessNWC    Paise
 	TBankCell                                                   Cell
 
 	TNWForRatio      Paise
@@ -241,14 +241,16 @@ func computeYear(c, prev *Computed, p Params) {
 	// Turnover method.
 	c.TReq = Percent(c.GrossSales, p.TurnoverReqBP)
 	c.TMargin = Percent(c.GrossSales, p.TurnoverMarginBP)
-	c.TBank = c.TReq - c.TMargin
+	c.TMinShare = c.TReq - c.TMargin
+	c.TShortfall = pos(c.TMargin - c.NWC)
+	c.TReqLessNWC = pos(c.TReq - c.NWC)
+	// RBI/2005-06/112 Annexure I (iv): NWC above the margin is reckoned, so the bank finances only the rest.
+	c.TBank = min(c.TMinShare, c.TReqLessNWC)
 	c.TBankCell = MoneyCell(c.TBank)
 	if c.TBank > p.TurnoverCapPaise {
 		c.TBankCell.Flag = "warn"
 		c.TBankCell.Note = "above the Rs " + p.TurnoverCapPaise.Rupees() + " limit the RBI turnover method is written for"
 	}
-	c.TShortfall = pos(c.TMargin - c.NWC)
-	c.TReqLessNWC = pos(c.TReq - c.NWC)
 
 	// Ratios.
 	c.CurrentRatio = benchmark(RatioCell(NewRatio(c.TCA, c.TCL), "no current liabilities"), NewRatio(c.TCA, c.TCL), p.MinCurrentRatio, true)

@@ -204,6 +204,12 @@
       id: editing || "", label: byId("y-label").value, end: byId("y-end").value,
       kind: byId("y-kind").value, months: parseInt(byId("y-months").value, 10) || 0, values: values
     };
+    // After a save the form stays on that year, so typing the next year over it would replace it.
+    var was = editing && state.years.filter(function (y) { return y.id === editing; })[0];
+    if (was && (was.label !== body.label.trim() || was.end !== body.end) &&
+        !window.confirm("This form is editing " + was.label + " (balance sheet " + was.end + "). Saving replaces it with " +
+          (body.label.trim() || "a year with no label") + " (" + (body.end || "no date") + "), and " + was.label +
+          "'s figures will be gone. To add another year instead, press Cancel, then Start a new year.")) return;
     api("POST", "api/year", body).then(function (res) {
       flash((body.label || "The year") + " saved. Every form has been worked out again.", "ok");
       editing = res.id;
